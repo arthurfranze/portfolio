@@ -851,6 +851,18 @@
    "dur": 28,
    "poster": "media/posters/1-video-dia-dos-namorados-01.webp",
    "hidden": false
+  },
+  {
+   "id": "dra-bruna-hara-quem-cala-consente-final",
+   "guid": "8ac52b3c-1347-4214-9f2a-bfdd64fdd85b",
+   "w": 1080,
+   "h": 1920,
+   "dur": 56,
+   "poster": null,
+   "hidden": false,
+   "pending": true,
+   "cat": "social",
+   "ia": false
   }
  ]
 }
