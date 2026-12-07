@@ -113,12 +113,12 @@
  ],
  "videos": [
   {
-   "id": "dra-bruna-hara-indulto-natalino-final",
-   "guid": "6adfae9d-33dc-43d9-bc37-3d5e7e658dca",
+   "id": "dra-bruna-hara-quem-cala-consente-final",
+   "guid": "6ef7ec24-61c0-4cd1-89c9-c9259c336632",
    "w": 1080,
    "h": 1920,
-   "dur": 65,
-   "poster": "https://arthurfranze.github.io/portfolio/media/covers/dra-bruna-hara-indulto-natalino-final-mwxrwm5h.jpg",
+   "dur": 56,
+   "poster": "https://arthurfranze.github.io/portfolio/media/covers/dra-bruna-hara-quem-cala-consente-final-capa.jpg",
    "hidden": false,
    "pending": false,
    "cat": "social",
@@ -161,6 +161,29 @@
     "social",
     "ecom"
    ]
+  },
+  {
+   "id": "dra-bruna-hara-indulto-natalino-final",
+   "guid": "6adfae9d-33dc-43d9-bc37-3d5e7e658dca",
+   "w": 1080,
+   "h": 1920,
+   "dur": 65,
+   "poster": "https://arthurfranze.github.io/portfolio/media/covers/dra-bruna-hara-indulto-natalino-final-mwxrwm5h.jpg",
+   "hidden": false,
+   "pending": false,
+   "cat": "social",
+   "ia": false
+  },
+  {
+   "id": "video-fabrica-01",
+   "guid": "06059ae9-ef6a-4b73-bcc1-ef4c80e49d5c",
+   "cat": "social",
+   "ia": false,
+   "w": 2160,
+   "h": 3840,
+   "dur": 37,
+   "poster": "https://arthurfranze.github.io/portfolio/media/covers/video-fabrica-01-mvieq0ds.jpg",
+   "hidden": false
   },
   {
    "id": "bruna-hara-bruno-bilk-auxilio-reclusao-01",
@@ -217,17 +240,6 @@
    "h": 1920,
    "dur": 59,
    "poster": "bunny:thumbnail_1.jpg",
-   "hidden": false
-  },
-  {
-   "id": "video-fabrica-01",
-   "guid": "06059ae9-ef6a-4b73-bcc1-ef4c80e49d5c",
-   "cat": "social",
-   "ia": false,
-   "w": 2160,
-   "h": 3840,
-   "dur": 37,
-   "poster": "https://arthurfranze.github.io/portfolio/media/covers/video-fabrica-01-mvieq0ds.jpg",
    "hidden": false
   },
   {
@@ -526,17 +538,6 @@
    "h": 1920,
    "dur": 36,
    "poster": "media/posters/ice-blend-dia-dos-namorados-05.webp",
-   "hidden": false
-  },
-  {
-   "id": "gran-nature-sem-narracao-01",
-   "guid": "5ce0be08-dc22-4736-b6dd-9fabd316bc91",
-   "cat": "social",
-   "ia": false,
-   "w": 2160,
-   "h": 3840,
-   "dur": 6,
-   "poster": "bunny:thumbnail_4.jpg",
    "hidden": false
   },
   {
@@ -842,6 +843,17 @@
    "hidden": false
   },
   {
+   "id": "gran-nature-sem-narracao-01",
+   "guid": "5ce0be08-dc22-4736-b6dd-9fabd316bc91",
+   "cat": "social",
+   "ia": false,
+   "w": 2160,
+   "h": 3840,
+   "dur": 6,
+   "poster": "bunny:thumbnail_4.jpg",
+   "hidden": false
+  },
+  {
    "id": "1-video-dia-dos-namorados-01",
    "guid": "14652e14-7f72-4d2a-a04c-9d97e065ff65",
    "cat": "social",
@@ -851,18 +863,6 @@
    "dur": 28,
    "poster": "media/posters/1-video-dia-dos-namorados-01.webp",
    "hidden": false
-  },
-  {
-   "id": "dra-bruna-hara-quem-cala-consente-final",
-   "guid": "6ef7ec24-61c0-4cd1-89c9-c9259c336632",
-   "w": 1080,
-   "h": 1920,
-   "dur": 56,
-   "poster": "https://arthurfranze.github.io/portfolio/media/covers/dra-bruna-hara-quem-cala-consente-final-capa.jpg",
-   "hidden": false,
-   "pending": false,
-   "cat": "social",
-   "ia": false
   }
  ]
 }
