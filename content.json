@@ -860,10 +860,9 @@
    "dur": 56,
    "poster": "https://arthurfranze.github.io/portfolio/media/covers/dra-bruna-hara-quem-cala-consente-final-capa.jpg",
    "hidden": false,
-   "pending": true,
+   "pending": false,
    "cat": "social",
-   "ia": false,
-   "direct": true
+   "ia": false
   }
  ]
 }
