@@ -1,7 +1,7 @@
 // GET  /api/content          conteúdo público do site (com cache curto na borda da Vercel)
 // GET  /api/content?admin=1  conteúdo + versão (sha), só logado
 // PUT  /api/content          salva o conteúdo (vira um commit no GitHub), só logado
-import { readRepoFile, writeRepoFile, requireAuth } from "./_lib.js";
+import { readRepoFile, writeRepoFile, requireAuth, settle } from "./_lib.js";
 
 const valid = (c) => c && Array.isArray(c.videos) && Array.isArray(c.categories) && Array.isArray(c.reel) && c.texts && c.contact;
 
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
       }
       res.setHeader("Cache-Control", "public, s-maxage=20, stale-while-revalidate=600");
       res.setHeader("Content-Type", "application/json; charset=utf-8");
-      return res.status(200).send(text);
+      return res.status(200).send(JSON.stringify(await settle(JSON.parse(text))));
     } catch (e) {
       return res.status(502).json({ error: String(e.message || e) });
     }

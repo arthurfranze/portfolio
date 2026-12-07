@@ -47,7 +47,9 @@
       if (it.poster) return it.poster;
       return it.yt ? ytThumb(it.yt) : cdn(it.guid, "thumbnail.jpg");
     };
-    const previewOf = (it) => cdn(it.guid, "play_480p.mp4");
+    // "direct": o Bunny ainda não converteu, então toca o arquivo original
+    const playable = (v) => !v.pending || v.direct;
+    const previewOf = (it) => cdn(it.guid, it.direct ? "original" : "play_480p.mp4");
 
     // Textos ----------------------------------------------------------
     $$("[data-t]").forEach((el) => {
@@ -111,10 +113,10 @@
       }));
     }
 
-    const reel = initReel(C.reel.filter((s) => !s.hidden && (s.type === "photo" || (s.guid && !s.pending))), cdn);
+    const reel = initReel(C.reel.filter((s) => !s.hidden && (s.type === "photo" || (s.guid && playable(s)))), cdn);
 
     // Portfólio ----------------------------------------------------------
-    const items = C.videos.filter((v) => !v.hidden && !v.pending && (v.guid || v.yt));
+    const items = C.videos.filter((v) => !v.hidden && playable(v) && (v.guid || v.yt));
     const cats = C.categories.filter((c) => !c.hidden && items.some((v) => catsOf(v).includes(c.id)));
     const catLabel = Object.fromEntries(C.categories.map((c) => [c.id, c.label]));
     const byCat = Object.fromEntries(cats.map((c) => [c.id, items.filter((i) => catsOf(i).includes(c.id))]));
@@ -391,7 +393,8 @@
       }
       lbVideo.poster = posterOf(it);
       lbVideo.style.setProperty("--ar", it.w && it.h ? (it.w / it.h).toFixed(4) : ".5625");
-      if (nativeHls) lbVideo.src = cdn(it.guid, "playlist.m3u8");
+      if (it.direct) lbVideo.src = cdn(it.guid, "original");
+      else if (nativeHls) lbVideo.src = cdn(it.guid, "playlist.m3u8");
       else {
         try {
           const Hls = await getHls();
@@ -459,7 +462,7 @@
 
     // Link próprio do vídeo (/v/<id>): já abre ele tocando
     if (openId) {
-      const it = C.videos.find((v) => v.id === openId && !v.pending && !v.error && (v.guid || v.yt));
+      const it = C.videos.find((v) => v.id === openId && playable(v) && !v.error && (v.guid || v.yt));
       if (it) openItem(it, null, null);
       else if (canRoute && location.pathname.startsWith("/v/")) history.replaceState(null, "", "/");
     }
@@ -532,8 +535,8 @@
         const v = document.createElement("video");
         v.muted = true; v.playsInline = true; v.preload = j === 1 ? "auto" : "metadata";
         v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
-        v.poster = cdn(s.guid, "thumbnail.jpg");
-        v.src = cdn(s.guid, "play_720p.mp4");
+        v.poster = s.direct && s.poster ? s.poster : cdn(s.guid, "thumbnail.jpg");
+        v.src = cdn(s.guid, s.direct ? "original" : "play_720p.mp4");
         v.addEventListener("ended", () => { if (cur() === j) go(1); });
         f.appendChild(v);
       }

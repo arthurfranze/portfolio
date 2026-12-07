@@ -84,3 +84,22 @@ export function bunny(path, init = {}) {
 export function tusSignature(guid, expires) {
   return crypto.createHash("sha256").update(`${env("BUNNY_LIBRARY_ID")}${env("BUNNY_API_KEY")}${expires}${guid}`).digest("hex");
 }
+
+// Vídeo novo entra no ar tocando o arquivo original ("direct") ou escondido ("pending") até o Bunny converter.
+// Aqui o site percebe sozinho que a conversão terminou, mesmo com o painel fechado.
+export async function settle(C) {
+  const waiting = [...C.videos, ...C.reel].filter((v) => v.guid && !v.error && (v.pending || v.direct));
+  await Promise.all(waiting.slice(0, 10).map(async (it) => {
+    try {
+      const r = await bunny(`videos/${it.guid}`, { signal: AbortSignal.timeout(3000) });
+      if (!r.ok) return;
+      const v = await r.json();
+      if (v.status !== 4) return;
+      it.pending = false;
+      delete it.direct;
+      if (v.width && v.height) { it.w = v.width; it.h = v.height; }
+      if (v.length) it.dur = Math.round(v.length);
+    } catch (e) { /* Bunny fora do ar: segue com o que está salvo */ }
+  }));
+  return C;
+}

@@ -162,6 +162,9 @@
   }
 
   // Portfólio -------------------------------------------------------------
+  // "direct": já está no site tocando o original; o Bunny só está gerando as versões leves
+  const procBadge = (it) => (it.direct ? '<span class="badge badge--proc" title="Já está no site. O Bunny ainda está gerando as versões mais leves.">JÁ NO SITE</span>'
+    : it.pending ? `<span class="badge badge--proc" data-proc="${esc(it.id)}">PROCESSANDO</span>` : "");
   const tileHTML = (it) => `
     <div class="tile${it.hidden ? " is-hidden" : ""}" data-id="${esc(it.id)}" style="--ar:${it.w || 9} / ${it.h || 16}" tabindex="0">
       <img src="${esc(posterOf(it))}" alt="" loading="lazy" onerror="${it.yt && !it.poster ? `this.onerror=null;this.src='${ytThumb(it.yt, "hqdefault")}'` : "this.style.visibility='hidden'"}">
@@ -170,13 +173,13 @@
         ${it.ia ? '<span class="badge badge--ia">IA</span>' : ""}
         ${catsOf(it).length > 1 ? `<span class="badge badge--multi" title="Também em: ${esc(catsOf(it).map((c) => (C.categories.find((x) => x.id === c) || {}).label).join(", "))}">${catsOf(it).length} CATEG.</span>` : ""}
         ${it.hidden ? '<span class="badge">OCULTO</span>' : ""}
-        ${it.pending ? `<span class="badge badge--proc" data-proc="${esc(it.id)}">PROCESSANDO</span>` : ""}
+        ${procBadge(it)}
         ${it.error ? '<span class="badge badge--warn">ERRO</span>' : ""}
         ${it.dur ? `<span class="badge">${fmtDur(it.dur)}</span>` : ""}
       </div>
       <div class="tile__actions tile__actions--video">
         <button data-act="edit" class="is-main" title="Editar capa, categorias, link…">${ICON.edit}</button>
-        ${!it.pending && !it.error ? `<button data-act="link" title="Copiar o link deste vídeo">${ICON.link}</button>` : ""}
+        ${(!it.pending || it.direct) && !it.error ? `<button data-act="link" title="Copiar o link deste vídeo">${ICON.link}</button>` : ""}
         <button data-act="hide" title="${it.hidden ? "Mostrar no site" : "Ocultar do site"}">${it.hidden ? ICON.eyeOff : ICON.eye}</button>
         <button data-act="ia" class="${it.ia ? "is-on" : ""}" title="Selo de IA">IA</button>
       </div>
@@ -310,7 +313,7 @@
           <img src="${esc(posterOf(s))}" alt="" onerror="this.style.visibility='hidden'">
           <div class="tile__badges">
             ${s.hidden ? '<span class="badge">OCULTO</span>' : ""}
-            ${s.pending ? `<span class="badge badge--proc" data-proc="${esc(s.id)}">PROCESSANDO</span>` : ""}
+            ${procBadge(s)}
             <span class="badge">${fmtDur(s.dur)}</span>
           </div>
           <span class="tile__n">${pad(i + 1)}</span>
@@ -372,7 +375,7 @@
     mYt.hidden = !it.yt;
     mYt.innerHTML = it.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${it.yt}?rel=0" title="Vídeo do YouTube" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : "";
     mVideo.poster = posterOf(it);
-    mVideo.src = it.guid ? cdn(it.guid, "play_720p.mp4") : "";
+    mVideo.src = it.guid ? cdn(it.guid, it.direct ? "original" : "play_720p.mp4") : "";
     mVideo.style.aspectRatio = `${it.w || 9} / ${it.h || 16}`;
     renderEditor(18);
     modal.hidden = false;
@@ -395,7 +398,7 @@
     const { it, kind } = editing;
     const ar = `--ar:${it.w || 9} / ${it.h || 16}`;
     const current = it.poster || "bunny:thumbnail.jpg";
-    const thumbs = it.guid ? ["thumbnail.jpg", ...Array.from({ length: thumbCount }, (_, i) => `thumbnail_${i + 1}.jpg`)] : [];
+    const thumbs = it.guid && !it.pending && !it.direct ? ["thumbnail.jpg", ...Array.from({ length: thumbCount }, (_, i) => `thumbnail_${i + 1}.jpg`)] : [];
     $("[data-m-side]").innerHTML = `
       <h3>${kind === "reel" ? "Vídeo de apresentação" : "Editar vídeo"}</h3>
       ${kind === "video" ? `
@@ -404,7 +407,7 @@
           <small>Marque todas em que o vídeo deve aparecer. A primeira marcada é a principal.</small>
         </div>
         <label class="field"><span>Título</span><input data-e="title" value="${esc(it.title || "")}" placeholder="ex.: Anúncio do guarda-chuva · Mercado Livre"><small>Aparece na prévia do link compartilhado (WhatsApp, Upwork…). Opcional.</small></label>
-        ${!it.pending && !it.error ? `<div class="field"><span>Link para compartilhar</span>
+        ${(!it.pending || it.direct) && !it.error ? `<div class="field"><span>Link para compartilhar</span>
           <div class="share-row"><input readonly value="${esc(shareUrl(it))}" data-e="link-field"><button class="btn btn--ghost btn--sm" data-e="copy">Copiar</button><a class="btn btn--ghost btn--sm" href="${esc(shareUrl(it))}" target="_blank" rel="noopener">Abrir ↗</a></div>
           <small>Abre o portfólio já tocando este vídeo em alta. Funciona mesmo com o vídeo oculto, como um "não listado". ${dirty ? "Salve as alterações antes de enviar." : ""}</small>
         </div>` : ""}
@@ -646,6 +649,63 @@
     };
   }
 
+  // O vídeo novo não espera a fila de conversão do Bunny: se o arquivo toca em qualquer navegador
+  // (MP4/MOV em H.264 8 bits, até 30 Mbps), ele entra no site na hora usando o original.
+  async function h264Profile(file) {
+    let pos = 0;
+    while (pos + 8 <= file.size) {
+      const h = new DataView(await file.slice(pos, pos + 16).arrayBuffer());
+      let size = h.getUint32(0);
+      const type = String.fromCharCode(h.getUint8(4), h.getUint8(5), h.getUint8(6), h.getUint8(7));
+      if (size === 1 && h.byteLength >= 16) size = Number(h.getBigUint64(8));
+      if (size === 0) size = file.size - pos;
+      if (size < 8) return 0;
+      if (type === "moov") {
+        const b = new Uint8Array(await file.slice(pos, pos + Math.min(size, 40e6)).arrayBuffer());
+        // caixa "avcC": logo depois vêm a versão (1) e o perfil do H.264
+        for (let i = 0; i < b.length - 6; i++) if (b[i] === 97 && b[i + 1] === 118 && b[i + 2] === 99 && b[i + 3] === 67 && b[i + 4] === 1) return b[i + 5];
+        return 0;
+      }
+      pos += size;
+    }
+    return 0;
+  }
+  async function playsEverywhere(file, meta) {
+    try {
+      if (!meta.dur || (file.size * 8) / meta.dur > 30e6) return false;
+      return [66, 77, 88, 100].includes(await h264Profile(file));
+    } catch (e) { return false; }
+  }
+  function grabFrame(file, dur) {
+    return new Promise((ok, fail) => {
+      const v = document.createElement("video");
+      const url = URL.createObjectURL(file);
+      const end = (fn, x) => { clearTimeout(t); URL.revokeObjectURL(url); fn(x); };
+      const t = setTimeout(() => end(fail, new Error("tempo esgotado")), 20000);
+      v.muted = true; v.playsInline = true; v.preload = "auto";
+      v.onerror = () => end(fail, new Error("o navegador não abriu o arquivo"));
+      v.onloadeddata = () => { v.currentTime = Math.max(0.1, dur * 0.3); };
+      v.onseeked = () => {
+        const s = Math.min(1, 1080 / Math.max(v.videoWidth, v.videoHeight));
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(v.videoWidth * s); cv.height = Math.round(v.videoHeight * s);
+        cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+        cv.toBlob((b) => (b ? end(ok, b) : end(fail, new Error("quadro vazio"))), "image/jpeg", 0.88);
+      };
+      v.src = url;
+    });
+  }
+  async function originalReady(guid) {
+    for (let i = 0; i < 8; i++) {
+      try {
+        const r = await fetch(cdn(guid, "original"), { cache: "no-store", headers: { Range: "bytes=0-0" } });
+        if (r.ok) return true;
+      } catch (e) { /* tenta de novo */ }
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+    return false;
+  }
+
   async function uploadFiles(files, target) {
     for (const file of files) {
       const ui = dockRow(file.name);
@@ -654,6 +714,12 @@
       try {
         const meta = await readMeta(file);
         const init = await api("/api/upload", { method: "POST", body: { title: file.name } });
+        // A capa sai do próprio arquivo e já vai subindo junto, pra estar publicada quando o vídeo terminar
+        const cover = (await playsEverywhere(file, meta))
+          ? grabFrame(file, meta.dur).then(async (blob) => ({
+              blob, url: (await api("/api/cover", { method: "POST", body: { name: file.name.replace(/\.[^.]+$/, ""), ext: "jpg", data: await toBase64(blob) } })).url,
+            })).catch(() => null)
+          : null;
         await new Promise((ok, fail) => {
           const up = new tus.Upload(file, {
             endpoint: "https://video.bunnycdn.com/tusupload",
@@ -675,12 +741,17 @@
         let id = slug(file.name.replace(/\.[^.]+$/, "")), n = 2;
         const taken = (x) => C.videos.some((v) => v.id === x) || C.reel.some((v) => v.id === x);
         while (taken(id)) id = `${slug(file.name.replace(/\.[^.]+$/, ""))}-${n++}`;
-        // Entra como "processando": só aparece no site quando o Bunny terminar a conversão
         const item = { id, guid: init.guid, w: meta.w, h: meta.h, dur: meta.dur, poster: null, hidden: false, pending: true };
+        const shot = await cover;
+        if (shot && (await originalReady(init.guid))) {
+          item.direct = true;
+          item.poster = shot.url;
+          localCovers.set(id, URL.createObjectURL(shot.blob));
+        }
         if (target.reel) C.reel.push({ type: "video", ...item });
         else C.videos.push({ ...item, cat: target.cat, ia: false });
         renderPortfolio(); renderReel();
-        ui.done("enviado ✓");
+        ui.done(item.direct ? "no site ✓" : "enviado ✓");
         await save(`Painel: novo vídeo ${file.name}`);
         pollPending();
       } catch (ex) {
@@ -740,10 +811,16 @@
             const failed = s.status === 5 || s.status === 6;
             if (s.status === 4 || (!failed && (await cdnReady(it.guid)))) {
               it.pending = false;
+              delete it.direct;
               if (s.w && s.h) { it.w = s.w; it.h = s.h; }
               if (s.dur) it.dur = s.dur;
               changed = true;
-            } else if (failed) { it.pending = false; it.error = true; it.hidden = true; changed = true; }
+            } else if (failed) {
+              // se o Bunny não conseguir converter, o que já toca pelo original continua no ar
+              it.pending = false;
+              if (!it.direct) { it.error = true; it.hidden = true; }
+              changed = true;
+            }
           } catch (e) { /* tenta de novo na próxima volta */ }
         }
         if (changed) {

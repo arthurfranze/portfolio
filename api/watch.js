@@ -1,7 +1,7 @@
 // GET /v/:id  (rewrite no vercel.json)  a página do portfólio já abrindo este vídeo,
 // com título e capa próprios para a prévia do link (WhatsApp, Upwork, LinkedIn…).
 // Vídeo oculto também abre por aqui: funciona como um "não listado".
-import { readRepoFile, catsOf } from "./_lib.js";
+import { readRepoFile, catsOf, settle } from "./_lib.js";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -13,8 +13,8 @@ export default async function handler(req, res) {
       readRepoFile("content.json"),
       fetch(`${origin}/`).then((r) => { if (!r.ok) throw new Error(`index ${r.status}`); return r.text(); }),
     ]);
-    const C = JSON.parse(text);
-    const it = C.videos.find((v) => v.id === id && !v.pending && !v.error && (v.guid || v.yt));
+    const C = await settle(JSON.parse(text));
+    const it = C.videos.find((v) => v.id === id && (!v.pending || v.direct) && !v.error && (v.guid || v.yt));
     if (!it) {
       res.setHeader("Cache-Control", "public, s-maxage=60");
       return res.redirect(302, "/#portfolio");
