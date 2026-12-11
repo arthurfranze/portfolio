@@ -120,8 +120,7 @@
    "dur": 70,
    "poster": "https://arthurfranze.github.io/portfolio/media/covers/dra-bruna-hara-40-gramas-final-mxj02hfa.jpg",
    "hidden": false,
-   "pending": true,
-   "direct": true,
+   "pending": false,
    "cat": "social",
    "ia": false
   },
