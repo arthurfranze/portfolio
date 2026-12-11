@@ -863,6 +863,19 @@
    "dur": 28,
    "poster": "media/posters/1-video-dia-dos-namorados-01.webp",
    "hidden": false
+  },
+  {
+   "id": "dra-bruna-hara-40-gramas-final",
+   "guid": "862af314-2c94-4012-a307-00e61db7e9ee",
+   "w": 1080,
+   "h": 1920,
+   "dur": 70,
+   "poster": "https://arthurfranze.github.io/portfolio/media/covers/dra-bruna-hara-40-gramas-final-mxizzi8u.jpg",
+   "hidden": false,
+   "pending": true,
+   "direct": true,
+   "cat": "social",
+   "ia": false
   }
  ]
 }
